@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Margem — Exército de Afiliados</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: #060606;
+    color: #FFFFFF;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 0 60px 0;
+  }
+
+  /* HEADER */
+  .header {
+    width: 100%;
+    background: linear-gradient(90deg, #FF0050, #F5A623);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-brand {
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: #FFFFFF;
+    letter-spacing: 0.5px;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* CONTAINER */
+  .container {
+    width: 100%;
+    max-width: 680px;
+    padding: 40px 24px 0;
+  }
+
+  /* TITLE */
+  .title-block {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .title-badge {
+    display: inline-block;
+    background: rgba(252,76,4,0.15);
+    border: 1px solid rgba(252,76,4,0.4);
+    color: #FC4C04;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .title-main {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .title-main span {
+    background: linear-gradient(90deg, #FC4C04, #F5A623);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .title-sub {
+    color: #888;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* CARD */
+  .calc-card {
+    background: linear-gradient(135deg, #111 0%, #161616 100%);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+    margin-bottom: 24px;
+  }
+
+  /* INPUTS */
+  .inputs-title {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #F5A623;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 480px) { .inputs-grid { grid-template-columns: 1fr; } }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 7px;
+  }
+  .field-wrap {
+    position: relative;
+  }
+  .field-prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #FC4C04;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .field input {
+    width: 100%;
+    background: #1e1e1e;
+    border: 1.5px solid #2a2a2a;
+    border-radius: 8px;
+    color: #FFFFFF;
+    padding: 12px 14px 12px 36px;
+    font-size: 16px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 700;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: #FC4C04;
+    box-shadow: 0 0 0 3px rgba(252,76,4,0.15);
+  }
+  .field input.pct { padding-left: 14px; }
+  .field-suffix {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #FC4C04;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    pointer-events: none;
+  }
+
+  /* BTN */
+  .btn-calc {
+    width: 100%;
+    background: linear-gradient(90deg, #FC4C04, #F5A623);
+    border: none;
+    border-radius: 10px;
+    color: #FFFFFF;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    padding: 16px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(252,76,4,0.35);
+  }
+  .btn-calc:hover { opacity: 0.92; box-shadow: 0 6px 28px rgba(252,76,4,0.5); }
+  .btn-calc:active { transform: scale(0.99); }
+
+  /* RESULTS */
+  .results-card {
+    background: #0d0d0d;
+    border: 1px solid #222;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  .results-header {
+    background: linear-gradient(90deg, rgba(252,76,4,0.12), rgba(245,166,35,0.08));
+    border-bottom: 1px solid #1e1e1e;
+    padding: 12px 18px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 18px;
+    border-bottom: 1px solid #141414;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .result-row:hover { background: rgba(255,255,255,0.02); }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { color: #aaa; }
+  .result-label.red { color: #FF6B6B; }
+  .result-value { font-family: 'Instrument Sans', sans-serif; font-weight: 700; color: #fff; }
+  .result-value.red { color: #FF6B6B; }
+  .result-row.total-row {
+    background: rgba(74,222,128,0.08);
+    border-top: 1px solid rgba(74,222,128,0.2);
+    padding: 14px 18px;
+  }
+  .result-row.total-row .result-label {
+    color: #4ADE80;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .result-row.total-row .result-value {
+    font-size: 18px;
+    color: #4ADE80;
+  }
+  .result-row.total-row.negativo {
+    background: rgba(255,107,107,0.08);
+    border-top-color: rgba(255,107,107,0.2);
+  }
+  .result-row.total-row.negativo .result-label,
+  .result-row.total-row.negativo .result-value { color: #FF6B6B; }
+
+  /* MARGEM BADGE */
+  .margem-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: 'Instrument Sans', sans-serif;
+    margin-left: 8px;
+  }
+  .margem-verde { background: rgba(74,222,128,0.2); color: #4ADE80; }
+  .margem-amarela { background: rgba(245,166,35,0.2); color: #F5A623; }
+  .margem-vermelha { background: rgba(255,107,107,0.2); color: #FF6B6B; }
+
+  /* CENARIOS */
+  .cenarios-title {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+  .cenarios-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 480px) { .cenarios-grid { grid-template-columns: 1fr; } }
+  .cenario-btn {
+    background: #111;
+    border: 1.5px solid #222;
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .cenario-btn:hover { border-color: #FC4C04; background: rgba(252,76,4,0.06); }
+  .cenario-btn.active { border-color: #FC4C04; background: rgba(252,76,4,0.1); }
+  .cenario-preco {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    color: #FC4C04;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .cenario-detail { color: #666; font-size: 10px; line-height: 1.5; }
+
+  /* FORMULA */
+  .formula-box {
+    background: rgba(252,76,4,0.06);
+    border: 1px solid rgba(252,76,4,0.15);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .formula-title {
+    font-size: 10px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .formula-text {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 12px;
+    color: #aaa;
+    line-height: 2;
+  }
+  .formula-text strong { color: #FC4C04; }
+  .formula-text .equals { color: #F5A623; font-size: 14px; }
+
+  /* TIP */
+  .tip-box {
+    background: rgba(245,166,35,0.06);
+    border: 1px solid rgba(245,166,35,0.2);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #aaa;
+    line-height: 1.6;
+  }
+  .tip-box strong { color: #F5A623; }
+
+  /* FOOTER */
+  .page-footer {
+    text-align: center;
+    padding: 32px 24px 0;
+    font-size: 12px;
+    color: #333;
+  }
+  .page-footer a { color: #FC4C04; text-decoration: none; }
+  .page-footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-brand">Exército de Afiliados</div>
+    <div class="header-sub">Suellen Warmling · suellenwarmling.com.br</div>
+  </div>
+  <div style="font-size:20px;">🧮</div>
+</div>
+
+<div class="container">
+
+  <div class="title-block">
+    <div class="title-badge">⚡ Ferramenta Exclusiva</div>
+    <div class="title-main">Calculadora de<br><span>Margem Real</span></div>
+    <div class="title-sub">Calcule seu lucro líquido antes de definir a comissão das afiliadas</div>
+  </div>
+
+  <!-- CENÁRIOS RÁPIDOS -->
+  <div class="cenarios-title">Cenários rápidos — clique para preencher</div>
+  <div class="cenarios-grid">
+    <div class="cenario-btn" onclick="aplicarCenario(97, 25, 20, 12)" id="c1">
+      <span class="cenario-preco">R$ 97</span>
+      <div class="cenario-detail">Custo R$25<br>Comissão 20% · Frete R$12</div>
+    </div>
+    <div class="cenario-btn" onclick="aplicarCenario(119, 30, 20, 12)" id="c2">
+      <span class="cenario-preco">R$ 119</span>
+      <div class="cenario-detail">Custo R$30<br>Comissão 20% · Frete R$12</div>
+    </div>
+    <div class="cenario-btn" onclick="aplicarCenario(197, 50, 25, 15)" id="c3">
+      <span class="cenario-preco">R$ 197</span>
+      <div class="cenario-detail">Custo R$50<br>Comissão 25% · Frete R$15</div>
+    </div>
+  </div>
+
+  <!-- CALCULADORA -->
+  <div class="calc-card">
+    <div class="inputs-title">📥 Insira seus dados</div>
+
+    <div class="inputs-grid">
+      <div class="field">
+        <label>Preço de venda</label>
+        <div class="field-wrap">
+          <span class="field-prefix">R$</span>
+          <input type="number" id="preco" value="97" min="0" step="0.01" oninput="calcular()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Custo do produto</label>
+        <div class="field-wrap">
+          <span class="field-prefix">R$</span>
+          <input type="number" id="custo" value="25" min="0" step="0.01" oninput="calcular()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Comissão afiliada</label>
+        <div class="field-wrap">
+          <input type="number" id="comissao" value="20" min="0" max="100" step="0.1" oninput="calcular()" class="pct">
+          <span class="field-suffix">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Frete médio</label>
+        <div class="field-wrap">
+          <span class="field-prefix">R$</span>
+          <input type="number" id="frete" value="12" min="0" step="0.01" oninput="calcular()">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-calc" onclick="calcular()">▶ Calcular Margem</button>
+
+    <div class="results-card" id="results">
+      <div class="results-header">Detalhamento dos custos</div>
+      <div class="result-row"><span class="result-label">Preço de venda</span><span class="result-value" id="r-preco">—</span></div>
+      <div class="result-row"><span class="result-label red">(-) Custo do produto</span><span class="result-value red" id="r-custo">—</span></div>
+      <div class="result-row"><span class="result-label red">(-) Taxa TikTok Shop (6%)</span><span class="result-value red" id="r-tiktok">—</span></div>
+      <div class="result-row"><span class="result-label red">(-) Taxa fixa TikTok</span><span class="result-value red">R$ 2,00</span></div>
+      <div class="result-row"><span class="result-label red">(-) Comissão afiliada</span><span class="result-value red" id="r-afiliado">—</span></div>
+      <div class="result-row"><span class="result-label red">(-) Frete</span><span class="result-value red" id="r-frete">—</span></div>
+      <div class="result-row total-row" id="linha-total">
+        <span class="result-label">= Lucro líquido</span>
+        <span class="result-value">
+          <span id="r-lucro">—</span>
+          <span class="margem-badge" id="badge-margem"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FÓRMULA -->
+  <div class="formula-box">
+    <div class="formula-title">Fórmula usada neste cálculo</div>
+    <div class="formula-text">
+      Preço &nbsp;<strong>−</strong>&nbsp; Custo &nbsp;<strong>−</strong>&nbsp; Taxa TikTok Shop (6%) &nbsp;<strong>−</strong>&nbsp; Taxa fixa R$2 &nbsp;<strong>−</strong>&nbsp; Comissão% &nbsp;<strong>−</strong>&nbsp; Frete<br>
+      <span class="equals">= Lucro líquido</span>
+    </div>
+  </div>
+
+  <!-- TIP -->
+  <div class="tip-box">
+    <strong>⚡ Regra de Ouro:</strong> Sempre calcule a margem <em>antes</em> de definir a comissão das afiliadas. Margens abaixo de <strong>15%</strong> dificultam a escalada do programa. A comissão mínima competitiva para atrair bons criadores é <strong>15–20%</strong>.
+  </div>
+
+</div>
+
+<div class="page-footer">
+  Calculadora do <strong>Exército de Afiliados</strong> · <a href="https://suellenwarmling.com.br" target="_blank">suellenwarmling.com.br</a>
+</div>
+
+<script>
+function brl(n) {
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calcular() {
+  var preco       = parseFloat(document.getElementById('preco').value)    || 0;
+  var custo       = parseFloat(document.getElementById('custo').value)    || 0;
+  var comissaoPct = parseFloat(document.getElementById('comissao').value) || 0;
+  var frete       = parseFloat(document.getElementById('frete').value)    || 0;
+
+  var tiktok   = preco * 0.06;
+  var taxa     = 2;
+  var afiliado = preco * (comissaoPct / 100);
+  var lucro    = preco - custo - tiktok - taxa - afiliado - frete;
+  var margem   = preco > 0 ? (lucro / preco * 100) : 0;
+
+  document.getElementById('r-preco').textContent    = brl(preco);
+  document.getElementById('r-custo').textContent    = brl(custo);
+  document.getElementById('r-tiktok').textContent   = brl(tiktok);
+  document.getElementById('r-afiliado').textContent = brl(afiliado);
+  document.getElementById('r-frete').textContent    = brl(frete);
+  document.getElementById('r-lucro').textContent    = brl(lucro);
+
+  var badge = document.getElementById('badge-margem');
+  badge.textContent = margem.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+
+  var linhaTotal = document.getElementById('linha-total');
+  if (lucro >= 0) {
+    linhaTotal.className = 'result-row total-row';
+    if (margem >= 15) {
+      badge.className = 'margem-badge margem-verde';
+    } else if (margem >= 5) {
+      badge.className = 'margem-badge margem-amarela';
+    } else {
+      badge.className = 'margem-badge margem-vermelha';
+    }
+  } else {
+    linhaTotal.className = 'result-row total-row negativo';
+    badge.className = 'margem-badge margem-vermelha';
+  }
+
+  // desmarcar cenários
+  ['c1','c2','c3'].forEach(function(id){ document.getElementById(id).classList.remove('active'); });
+}
+
+function aplicarCenario(p, c, com, f) {
+  document.getElementById('preco').value    = p;
+  document.getElementById('custo').value    = c;
+  document.getElementById('comissao').value = com;
+  document.getElementById('frete').value    = f;
+  calcular();
+  // marcar cenário ativo
+  var mapa = {97:'c1', 119:'c2', 197:'c3'};
+  ['c1','c2','c3'].forEach(function(id){ document.getElementById(id).classList.remove('active'); });
+  if (mapa[p]) document.getElementById(mapa[p]).classList.add('active');
+}
+
+// Calcular ao carregar
+window.addEventListener('DOMContentLoaded', calcular);
+</script>
+</body>
+</html>
